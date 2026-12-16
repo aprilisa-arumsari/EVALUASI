@@ -352,6 +352,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
 def _ambil_password_admin():
     password = os.getenv("ADMIN_PASSWORD")
     if password:
@@ -510,8 +511,56 @@ DATA_KELAS_JADWAL = {
         {"matkul": "Visualisasi Data", "dosen": "Marta Ardiyanto, M.Kom"},
         {"matkul": "Manajemen Hubungan Pelanggan", "dosen": "Dery Hartoro, S.T., M.Hum"},
         {"matkul": "Manajemen Proyek Sistem Informasi", "dosen": "Wijiyanto, S.Kom., M.Pd., M.Kom"}
-    ]
+    ],
+    "SI 26RPL": [
+        {"matkul": "Perencanaan Strategis SI/TI", "dosen": "Intan Oktaviani, M.Kom"},
+        {"matkul": "E-Business", "dosen": "Eko Purwanto, M.Kom., Ph.D"},
+        {"matkul": "Tata Kelola TI", "dosen": "Hanifah Permatasari, M.Kom"},
+        {"matkul": "Sistem Pendukung Keputusan", "dosen": "Sri Sumarlinda, S.Kom., M.Kom., PhD"},
+        {"matkul": "Arsitektur Perusahaan", "dosen": "Herin Dwibima Aprianto, M.Kom"},
+        {"matkul": "Pengantar Data Science", "dosen": "Aprilisa Arum Sari, S.T, M.Kom"},
+        {"matkul": "Kecerdasan Bisnis", "dosen": "Vihi Atina, S.Kom., M.Kom"},
+        {"matkul": "Matematika Diskrit", "dosen": "Wiji Lestari, S.Si., M.Kom"}
+    ],
+    "SI 25RPL": [
+        {"matkul": "Matematika Dasar", "dosen": "Anisatul Farida, S.Pd, M.Pd"},
+        {"matkul": "Manajemen Proses Bisnis", "dosen": "Intan Oktaviani, M.Kom"},
+        {"matkul": "Konsep Sistem Informasi", "dosen": "Agustina Srirahayu, S.Kom., M.Kom"},
+        {"matkul": "Sistem Informasi Manajemen", "dosen": "Hanifah Permatasari, M.Kom"},
+        {"matkul": "Statistika dan Probabilitas", "dosen": "Ratna Puspita Indah, S.Si, M.Pd"},
+        {"matkul": "Manajemen Sains", "dosen": "Wiji Lestari, S.Si., M.Kom"},
+        {"matkul": "Metodologi Penelitian dan Penulisan Ilmiah", "dosen": "Vihi Atina, S.Kom., M.Kom"}
+    ],
 }
+
+KELAS_RPL = {"SI 26RPL", "SI 25RPL"}
+
+PERTANYAAN_RPL_CONFIG = [
+    (
+        "RPL Sesuai Jadwal",
+        "Perkuliahan yang berlangsung sesuai jadwal",
+    ),
+    (
+        "RPL Jadwal Sering Diganti",
+        "Perkuliahan yang jadwalnya sering diganti-ganti oleh dosen",
+    ),
+    (
+        "RPL Selalu Memberikan Materi",
+        "Perkuliahan yang selalu memberikan materi (baik menggunakan e-learning atau Google Meet)",
+    ),
+    (
+        "RPL Jarang Dilaksanakan & Tanpa Materi",
+        "Perkuliahan yang jarang dilaksanakan dan tidak diberikan materi",
+    ),
+    (
+        "RPL Dosen Selalu Respon",
+        "Dosen yang selalu respon ketika dihubungi mahasiswa terkait dengan perkuliahan",
+    ),
+    (
+        "RPL Dosen Jarang Respon",
+        "Dosen yang jarang respon dan tidak membalas chat ketika dihubungi mahasiswa untuk membahas seputar perkuliahan",
+    ),
+]
 
 OPSI_METODE = [
     "Selalu Offline Di Kelas",
@@ -527,6 +576,12 @@ KOLOM_JSON_REPON = [
     "Dosen GMeet Tidak Pernah",
     "Dosen Favorit",
     "Dosen Kurang Disukai",
+    "RPL Sesuai Jadwal",
+    "RPL Jadwal Sering Diganti",
+    "RPL Selalu Memberikan Materi",
+    "RPL Jarang Dilaksanakan & Tanpa Materi",
+    "RPL Dosen Selalu Respon",
+    "RPL Dosen Jarang Respon",
 ]
 
 KOLOM_REPON = [
@@ -537,6 +592,12 @@ KOLOM_REPON = [
     "Dosen GMeet Tidak Pernah",
     "Dosen Favorit",
     "Dosen Kurang Disukai",
+    "RPL Sesuai Jadwal",
+    "RPL Jadwal Sering Diganti",
+    "RPL Selalu Memberikan Materi",
+    "RPL Jarang Dilaksanakan & Tanpa Materi",
+    "RPL Dosen Selalu Respon",
+    "RPL Dosen Jarang Respon",
     "Harapan Semester Depan",
     "Catatan Permasalahan",
 ]
@@ -547,8 +608,9 @@ def _siapkan_respon_untuk_csv(data_list):
     for row in data_list:
         prepared = row.copy()
         for key in KOLOM_JSON_REPON:
-            if key in prepared and prepared[key] is not None:
-                prepared[key] = json.dumps(prepared[key], ensure_ascii=False)
+            if key not in prepared or prepared[key] is None:
+                prepared[key] = {} if key == "Metode Pembelajaran" else []
+            prepared[key] = json.dumps(prepared[key], ensure_ascii=False)
         rows_to_save.append(prepared)
     return rows_to_save
 
@@ -574,6 +636,8 @@ def _csv_ke_respon(csv_bytes):
                     row[key] = json.loads(value)
                 except (TypeError, ValueError):
                     row[key] = value
+            elif value is None or pd.isna(value):
+                row[key] = {} if key == "Metode Pembelajaran" else []
     return records
 
 
@@ -596,7 +660,8 @@ def _baca_cadangan_unggahan(nama_file, file_bytes):
     except (pd.errors.ParserError, UnicodeError) as error:
         raise ValueError(f"File CSV cadangan tidak dapat dibaca: {error}") from error
 
-    kolom_hilang = sorted(set(KOLOM_REPON) - set(df.columns))
+    kolom_wajib_lama = set(KOLOM_REPON) - {k for k, _ in PERTANYAAN_RPL_CONFIG}
+    kolom_hilang = sorted(kolom_wajib_lama - set(df.columns))
     kolom_tambahan = sorted(set(df.columns) - set(KOLOM_REPON))
     if kolom_hilang or kolom_tambahan:
         detail = []
@@ -777,6 +842,7 @@ except RuntimeError as error:
     kesalahan_batas_waktu = str(error)
 else:
     kesalahan_batas_waktu = None
+
 
 def _safe_text(value):
     if value is None or pd.isna(value):
@@ -1101,17 +1167,30 @@ def generate_pdf_laporan_kelas(df_view, angkatan_label):
         ("4. Peringkat Dosen Tidak Disukai", "Dosen Kurang Disukai"),
         ("5. Penggunaan Google Meet", "Dosen GMeet Selalu"),
         ("6. Tidak Menggunakan Google Meet", "Dosen GMeet Tidak Pernah"),
+        ("7. [RPL] Perkuliahan Sesuai Jadwal", "RPL Sesuai Jadwal"),
+        ("8. [RPL] Jadwal Sering Diganti", "RPL Jadwal Sering Diganti"),
+        ("9. [RPL] Selalu Memberikan Materi", "RPL Selalu Memberikan Materi"),
+        ("10. [RPL] Jarang Dilaksanakan & Tanpa Materi", "RPL Jarang Dilaksanakan & Tanpa Materi"),
+        ("11. [RPL] Dosen Selalu Respon", "RPL Dosen Selalu Respon"),
+        ("12. [RPL] Dosen Jarang Respon", "RPL Dosen Jarang Respon"),
     ]
     for heading, column in vote_sections:
+        if column not in df_view.columns:
+            continue
         vote_counts = {}
         for _, row in df_view.iterrows():
-            for dosen in row[column]:
+            items = row[column] if isinstance(row[column], list) else []
+            for dosen in items:
                 key = (row["Kelas"], dosen)
                 vote_counts[key] = vote_counts.get(key, 0) + 1
 
+        # Lewati bagian khusus RPL jika belum ada data RPL pada tampilan ini
+        if column.startswith("RPL ") and not vote_counts:
+            continue
+
         story.append(Paragraph(escape(heading), styles["Heading2"]))
         if vote_counts:
-            vote_rows = [["Kelas", "Dosen", "Jumlah Suara"]]
+            vote_rows = [["Kelas", "Mata Kuliah & Dosen", "Jumlah Suara"]]
             vote_rows.extend(
                 [escape(str(kelas)), escape(str(dosen)), str(jumlah)]
                 for (kelas, dosen), jumlah in sorted(
@@ -1123,7 +1202,7 @@ def generate_pdf_laporan_kelas(df_view, angkatan_label):
             story.append(Paragraph("Belum ada jawaban untuk bagian ini.", styles["BodyText"]))
         story.append(Spacer(1, 12))
 
-    story.append(Paragraph("7. Harapan dan Permasalahan Mahasiswa", styles["Heading2"]))
+    story.append(Paragraph("13. Harapan dan Permasalahan Mahasiswa", styles["Heading2"]))
     for kelas, kelas_df in df_view.groupby("Kelas", sort=True):
         story.append(
             Paragraph(f"Kelas {escape(str(kelas))}", styles["Heading3"])
@@ -1348,65 +1427,100 @@ if mode == "Form Evaluasi Mahasiswa":
 
     list_matkul = DATA_KELAS_JADWAL[kelas_terpilih]
     list_dosen_label = [f"{m['matkul']} ({m['dosen']})" for m in list_matkul]
+    is_kelas_rpl = kelas_terpilih in KELAS_RPL
 
     with st.form("form_evaluasi_pembelajaran", clear_on_submit=True):
-        st.markdown("### A. Metode Pembelajaran Dosen Pengampu")
-        
         jawaban_metode = {}
-        for idx, item in enumerate(list_matkul, start=1):
-            st.markdown(
-                f"**{idx}. Bagaimana metode pembelajaran yang dilakukan oleh "
-                f"dosen pengampu mata kuliah \"{item['matkul']}\" "
-                f"({item['dosen']})?**"
-            )
-            jawaban_metode[item['matkul']] = st.radio(
-                label=f"Opsi {item['matkul']}",
-                options=OPSI_METODE,
-                key=f"metode_{kelas_terpilih}_{item['matkul']}",
-                label_visibility="collapsed"
-            )
+        gmeet_selalu = []
+        gmeet_tidak = []
+        dosen_favorit = []
+        dosen_kurang_suka = []
+        jawaban_rpl = {kolom: [] for kolom, _ in PERTANYAAN_RPL_CONFIG}
+
+        if is_kelas_rpl:
+            # Format khusus Kelas RPL (SI 26RPL & SI 25RPL)
+            st.markdown(f"### A. Evaluasi Pelaksanaan Perkuliahan ({kelas_terpilih})")
+            st.caption("Pilih satu atau lebih mata kuliah dan dosen pengampu yang sesuai pada setiap pertanyaan di bawah ini.")
+
+            for idx, (kolom_rpl, teks_pertanyaan) in enumerate(PERTANYAAN_RPL_CONFIG, start=1):
+                jawaban_rpl[kolom_rpl] = st.multiselect(
+                    f"{idx}. {teks_pertanyaan}: [Pilihan lebih dari satu]",
+                    options=list_dosen_label,
+                    key=f"rpl_{kelas_terpilih}_{idx}",
+                )
+
             st.markdown("---")
+            st.markdown("### B. Harapan & Masukan Mahasiswa")
 
-        st.markdown("### B. Penggunaan Media Pembelajaran Online")
-        
-        idx_meet_selalu = len(list_matkul) + 1
-        gmeet_selalu = st.multiselect(
-            f"{idx_meet_selalu}. Siapakah Dosen Yang Jika Online, Selalu Menggunakan Google Meet? [Jawaban Bisa Lebih Dari Satu]",
-            options=list_dosen_label
-        )
+            idx_harapan = len(PERTANYAAN_RPL_CONFIG) + 1
+            harapan_satu_semester = st.text_area(
+                f"{idx_harapan}. Harapan Anda untuk Pembelajaran Semester Depan *",
+                placeholder="Tuliskan harapan Anda untuk semester depan..."
+            )
 
-        idx_meet_tidak = idx_meet_selalu + 1
-        gmeet_tidak = st.multiselect(
-            f"{idx_meet_tidak}. Siapakah Dosen Yang Jika Online, Tidak Pernah Menggunakan Google Meet? Hanya share materi via elearning/WA [Jawaban Bisa Lebih Dari Satu]",
-            options=list_dosen_label
-        )
+            idx_masalah = idx_harapan + 1
+            permasalahan_dosen = st.text_area(
+                f"{idx_masalah}. Jika ada permasalahan dengan Dosen dalam hal pembelajaran, bisa disampaikan di sini (sebagai bahan evaluasi program studi ke depannya)",
+                placeholder="Sampaikan kendala atau permasalahan pembelajaran jika ada..."
+            )
+        else:
+            # Format Kelas Reguler (A & B)
+            st.markdown("### A. Metode Pembelajaran Dosen Pengampu")
+            
+            for idx, item in enumerate(list_matkul, start=1):
+                st.markdown(
+                    f"**{idx}. Bagaimana metode pembelajaran yang dilakukan oleh "
+                    f"dosen pengampu mata kuliah \"{item['matkul']}\" "
+                    f"({item['dosen']})?**"
+                )
+                jawaban_metode[item['matkul']] = st.radio(
+                    label=f"Opsi {item['matkul']}",
+                    options=OPSI_METODE,
+                    key=f"metode_{kelas_terpilih}_{item['matkul']}",
+                    label_visibility="collapsed"
+                )
+                st.markdown("---")
 
-        st.markdown("---")
-        st.markdown("### C. Apresiasi & Evaluasi Dosen")
+            st.markdown("### B. Penggunaan Media Pembelajaran Online")
+            
+            idx_meet_selalu = len(list_matkul) + 1
+            gmeet_selalu = st.multiselect(
+                f"{idx_meet_selalu}. Siapakah Dosen Yang Jika Online, Selalu Menggunakan Google Meet? [Jawaban Bisa Lebih Dari Satu]",
+                options=list_dosen_label
+            )
 
-        idx_fav = idx_meet_tidak + 1
-        dosen_favorit = st.multiselect(
-            f"{idx_fav}. Siapakah Dosen Favorit Anda dalam Pembelajaran? [Jawaban Bisa Lebih Dari Satu] *",
-            options=list_dosen_label
-        )
+            idx_meet_tidak = idx_meet_selalu + 1
+            gmeet_tidak = st.multiselect(
+                f"{idx_meet_tidak}. Siapakah Dosen Yang Jika Online, Tidak Pernah Menggunakan Google Meet? Hanya share materi via elearning/WA [Jawaban Bisa Lebih Dari Satu]",
+                options=list_dosen_label
+            )
 
-        idx_kurang = idx_fav + 1
-        dosen_kurang_suka = st.multiselect(
-            f"{idx_kurang}. Siapakah Dosen Yang Kurang Anda Sukai dalam Pembelajaran? [Jawaban Bisa Lebih Dari Satu]",
-            options=list_dosen_label
-        )
+            st.markdown("---")
+            st.markdown("### C. Apresiasi & Evaluasi Dosen")
 
-        idx_harapan = idx_kurang + 1
-        harapan_satu_semester = st.text_area(
-            f"{idx_harapan}. Harapan Anda untuk Pembelajaran Semester Depan *",
-            placeholder="Tuliskan harapan Anda untuk semester depan..."
-        )
+            idx_fav = idx_meet_tidak + 1
+            dosen_favorit = st.multiselect(
+                f"{idx_fav}. Siapakah Dosen Favorit Anda dalam Pembelajaran? [Jawaban Bisa Lebih Dari Satu] *",
+                options=list_dosen_label
+            )
 
-        idx_masalah = idx_harapan + 1
-        permasalahan_dosen = st.text_area(
-            f"{idx_masalah}. Jika ada permasalahan dengan Dosen dalam hal pembelajaran, bisa disampaikan di sini (sebagai bahan evaluasi program studi ke depannya)",
-            placeholder="Sampaikan kendala atau permasalahan pembelajaran jika ada..."
-        )
+            idx_kurang = idx_fav + 1
+            dosen_kurang_suka = st.multiselect(
+                f"{idx_kurang}. Siapakah Dosen Yang Kurang Anda Sukai dalam Pembelajaran? [Jawaban Bisa Lebih Dari Satu]",
+                options=list_dosen_label
+            )
+
+            idx_harapan = idx_kurang + 1
+            harapan_satu_semester = st.text_area(
+                f"{idx_harapan}. Harapan Anda untuk Pembelajaran Semester Depan *",
+                placeholder="Tuliskan harapan Anda untuk semester depan..."
+            )
+
+            idx_masalah = idx_harapan + 1
+            permasalahan_dosen = st.text_area(
+                f"{idx_masalah}. Jika ada permasalahan dengan Dosen dalam hal pembelajaran, bisa disampaikan di sini (sebagai bahan evaluasi program studi ke depannya)",
+                placeholder="Sampaikan kendala atau permasalahan pembelajaran jika ada..."
+            )
 
         submit_btn = st.form_submit_button(" Submit Evaluasi")
 
@@ -1422,7 +1536,7 @@ if mode == "Form Evaluasi Mahasiswa":
                     f"{format_batas_waktu_indonesia(batas_waktu_terbaru)}. "
                     "Respon Anda belum dikirim."
                 )
-            elif not harapan_satu_semester or not dosen_favorit:
+            elif not harapan_satu_semester or (not is_kelas_rpl and not dosen_favorit):
                 st.error("Mohon isi seluruh bidang pertanyaan yang wajib (*).")
             else:
                 data_respon = {
@@ -1433,6 +1547,7 @@ if mode == "Form Evaluasi Mahasiswa":
                     "Dosen GMeet Tidak Pernah": gmeet_tidak,
                     "Dosen Favorit": dosen_favorit,
                     "Dosen Kurang Disukai": dosen_kurang_suka,
+                    **jawaban_rpl,
                     "Harapan Semester Depan": harapan_satu_semester,
                     "Catatan Permasalahan": permasalahan_dosen
                 }
@@ -1807,6 +1922,32 @@ elif mode == "Dashboard Laporan Prodi (Admin)":
                     st.dataframe(df_nogm, use_container_width=True, hide_index=True)
                 else:
                     st.info("Belum ada respon untuk bagian ini.")
+
+            # Rekapitulasi Khusus Kelas RPL (SI 26RPL & SI 25RPL)
+            st.markdown("---")
+            st.subheader("🎓 Rekap Evaluasi Khusus Kelas RPL (SI 26RPL & SI 25RPL)")
+            df_rpl = df_view[df_view["Kelas"].isin(KELAS_RPL)]
+            if df_rpl.empty:
+                st.info("Belum ada respon masuk dari kelas SI 26RPL atau SI 25RPL pada filter ini.")
+            else:
+                for idx_rpl, (kolom_rpl, judul_rpl) in enumerate(PERTANYAAN_RPL_CONFIG, start=1):
+                    st.markdown(f"**{idx_rpl}. {judul_rpl}**")
+                    rpl_rows = [
+                        {"Kelas": row["Kelas"], "Mata Kuliah & Dosen": item}
+                        for _, row in df_rpl.iterrows()
+                        if kolom_rpl in row and isinstance(row[kolom_rpl], list)
+                        for item in row[kolom_rpl]
+                    ]
+                    if rpl_rows:
+                        df_rpl_item = (
+                            pd.DataFrame(rpl_rows)
+                            .value_counts(["Kelas", "Mata Kuliah & Dosen"])
+                            .reset_index(name="Jumlah Suara")
+                            .sort_values(["Kelas", "Jumlah Suara"], ascending=[True, False])
+                        )
+                        st.dataframe(df_rpl_item, use_container_width=True, hide_index=True)
+                    else:
+                        st.caption("Belum ada pilihan untuk pertanyaan ini.")
 
             st.markdown("---")
             st.subheader("💬 Masukan Permasalahan & Harapan Mahasiswa")
