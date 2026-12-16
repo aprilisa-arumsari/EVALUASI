@@ -39,20 +39,22 @@ st.markdown(
     <style>
     :root {
         color-scheme: light;
-        --brand-navy: #17324d;
-        --brand-blue: #2563eb;
-        --brand-teal: #0f766e;
+        --brand-navy: #0f2342;
+        --brand-navy-mid: #1a365d;
+        --brand-maroon: #7f1d1d;
+        --brand-maroon-light: #991b1b;
         --surface: #ffffff;
-        --page-background: #f3f6fb;
-        --border: #dce5ef;
-        --muted: #64748b;
+        --page-background: #f4f5f8;
+        --border: #d8dee9;
+        --muted: #5a677d;
     }
 
     [data-testid="stAppViewContainer"] {
         background:
-            radial-gradient(ellipse at 12% 0%, #e8f1ff 0, transparent 34rem),
+            radial-gradient(ellipse at 10% 0%, rgba(15, 35, 66, 0.08) 0, transparent 36rem),
+            radial-gradient(ellipse at 92% 4%, rgba(127, 29, 29, 0.06) 0, transparent 30rem),
             var(--page-background);
-        color: #23364a;
+        color: #1e293b;
     }
 
     [data-testid="stHeader"] {
@@ -65,18 +67,20 @@ st.markdown(
         padding-bottom: 3rem;
     }
 
+    /* Hero Header: Perpaduan Biru Dongker & Merah Marun */
     .app-hero {
         position: relative;
         overflow: hidden;
         margin: 0 0 1.6rem;
-        padding: clamp(1.5rem, 4vw, 2.5rem);
-        border: 1px solid rgba(255, 255, 255, 0.22);
+        padding: clamp(1.6rem, 4vw, 2.6rem);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-bottom: 4px solid var(--brand-maroon);
         border-radius: 1.35rem;
         color: #ffffff;
         background:
-            radial-gradient(circle at 88% 16%, rgba(255, 255, 255, 0.2), transparent 13rem),
-            linear-gradient(118deg, #17324d 0%, #1d5680 58%, #0f766e 100%);
-        box-shadow: 0 18px 42px rgba(23, 50, 77, 0.16);
+            radial-gradient(circle at 90% 15%, rgba(153, 27, 27, 0.45), transparent 16rem),
+            linear-gradient(125deg, #0b192c 0%, #162e52 55%, #6b141a 100%);
+        box-shadow: 0 18px 42px rgba(11, 25, 44, 0.22);
     }
 
     .app-hero::after {
@@ -85,20 +89,20 @@ st.markdown(
         bottom: -7rem;
         width: 18rem;
         height: 18rem;
-        border: 1px solid rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 50%;
         content: "";
-        box-shadow: 0 0 0 2rem rgba(255, 255, 255, 0.035),
-                    0 0 0 4rem rgba(255, 255, 255, 0.025);
+        box-shadow: 0 0 0 2rem rgba(255, 255, 255, 0.03),
+                    0 0 0 4rem rgba(255, 255, 255, 0.02);
         pointer-events: none;
     }
 
     .hero-eyebrow {
         margin-bottom: 0.65rem;
-        color: #bfdbfe;
+        color: #fecaca;
         font-size: 0.76rem;
         font-weight: 750;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
     }
 
@@ -108,7 +112,7 @@ st.markdown(
         max-width: 850px;
         margin: 0;
         color: #ffffff;
-        font-size: clamp(1.8rem, 4vw, 2.65rem);
+        font-size: clamp(1.85rem, 4vw, 2.7rem);
         line-height: 1.14;
     }
 
@@ -127,45 +131,50 @@ st.markdown(
         z-index: 1;
         display: flex;
         flex-wrap: wrap;
-        gap: 0.55rem;
-        margin-top: 1.2rem;
+        gap: 0.6rem;
+        margin-top: 1.25rem;
     }
 
     .hero-badge {
         display: inline-flex;
         align-items: center;
-        padding: 0.42rem 0.7rem;
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 0.44rem 0.8rem;
+        border: 1px solid rgba(254, 202, 202, 0.28);
         border-radius: 999px;
-        color: #f8fafc;
-        background: rgba(15, 23, 42, 0.18);
+        color: #fff1f2;
+        background: rgba(127, 29, 29, 0.35);
+        backdrop-filter: blur(4px);
         font-size: 0.78rem;
         font-weight: 600;
     }
 
+    /* Sidebar Styling */
     .sidebar-brand {
         display: flex;
         align-items: center;
         gap: 0.8rem;
         margin: 0.45rem 0 1.25rem;
-        padding: 0.8rem 0.7rem;
-        border: 1px solid #dce5ef;
+        padding: 0.85rem 0.75rem;
+        border: 1px solid #d5dce6;
+        border-left: 4px solid var(--brand-maroon);
         border-radius: 1rem;
-        background: rgba(255, 255, 255, 0.76);
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(15, 35, 66, 0.05);
     }
 
     .sidebar-brand-mark {
         display: grid;
-        width: 2.65rem;
-        height: 2.65rem;
-        flex: 0 0 2.65rem;
+        width: 2.7rem;
+        height: 2.7rem;
+        flex: 0 0 2.7rem;
         place-items: center;
         border-radius: 0.85rem;
         color: #ffffff;
-        background: linear-gradient(135deg, #2563eb, #0f766e);
-        font-size: 0.9rem;
+        background: linear-gradient(135deg, var(--brand-navy), var(--brand-maroon));
+        font-size: 0.92rem;
         font-weight: 800;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.04em;
+        box-shadow: 0 4px 10px rgba(127, 29, 29, 0.22);
     }
 
     .sidebar-brand-copy strong,
@@ -175,23 +184,23 @@ st.markdown(
 
     .sidebar-brand-copy strong {
         color: var(--brand-navy);
-        font-size: 0.88rem;
+        font-size: 0.9rem;
     }
 
     .sidebar-brand-copy span {
         margin-top: 0.15rem;
         color: var(--muted);
-        font-size: 0.72rem;
+        font-size: 0.73rem;
         line-height: 1.4;
     }
 
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #edf4fc 0%, #f8fafc 100%);
+        background: linear-gradient(180deg, #e9eef6 0%, #f8f9fb 100%);
         border-right: 1px solid var(--border);
     }
 
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-        color: #40556c;
+        color: #334155;
     }
 
     [data-testid="stSidebar"] [data-testid="stRadio"] > label {
@@ -200,15 +209,17 @@ st.markdown(
     }
 
     [data-testid="stSidebar"] [role="radiogroup"] label {
-        padding: 0.55rem 0.7rem;
+        padding: 0.55rem 0.75rem;
         border-radius: 0.7rem;
-        transition: background-color 150ms ease;
+        transition: all 150ms ease;
     }
 
     [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-        background: #e1ebf8;
+        background: rgba(127, 29, 29, 0.08);
+        color: var(--brand-maroon);
     }
 
+    /* Headings & Typography */
     h1, h2, h3 {
         color: var(--brand-navy);
         letter-spacing: -0.025em;
@@ -228,38 +239,50 @@ st.markdown(
         line-height: 1.65;
     }
 
+    /* Form Container dengan Aksen Atas Biru Dongker */
     [data-testid="stForm"] {
-        padding: clamp(1rem, 3vw, 2rem);
-        background: rgba(255, 255, 255, 0.94);
+        padding: clamp(1.1rem, 3vw, 2.1rem);
+        background: rgba(255, 255, 255, 0.97);
         border: 1px solid var(--border);
+        border-top: 4px solid var(--brand-navy);
         border-radius: 1.15rem;
-        box-shadow: 0 12px 35px rgba(23, 50, 77, 0.07);
+        box-shadow: 0 14px 36px rgba(15, 35, 66, 0.08);
     }
 
     [data-testid="stForm"] h3 {
         margin-top: 0.5rem;
         padding-bottom: 0.65rem;
-        border-bottom: 2px solid #e8eef6;
+        color: var(--brand-navy);
+        border-bottom: 2px solid rgba(127, 29, 29, 0.22);
     }
 
     [data-testid="stForm"] [data-testid="stRadio"] {
         margin: 0.45rem 0 1rem;
-        padding: 0.75rem 1rem;
-        background: #f8fafc;
-        border: 1px solid #e8eef6;
+        padding: 0.8rem 1rem;
+        background: #f8f9fc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid var(--brand-navy-mid);
         border-radius: 0.8rem;
     }
 
     [data-testid="stForm"] [data-testid="stRadio"] label,
     [data-testid="stForm"] [data-testid="stMultiSelect"] label,
     [data-testid="stForm"] [data-testid="stTextArea"] label {
-        color: #30465d;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    /* Tag Pilihan MultiSelect bernuansa Marun Elegan */
+    [data-baseweb="tag"] {
+        background-color: #7f1d1d !important;
+        color: #ffffff !important;
+        border-radius: 0.45rem !important;
     }
 
     [data-baseweb="select"] > div,
     [data-testid="stTextInput"] input,
     [data-testid="stTextArea"] textarea {
-        border-color: #cbd8e6;
+        border-color: #cbd5e1;
         border-radius: 0.7rem;
         background: #ffffff;
     }
@@ -267,15 +290,16 @@ st.markdown(
     [data-baseweb="select"] > div:focus-within,
     [data-testid="stTextInput"] input:focus,
     [data-testid="stTextArea"] textarea:focus {
-        border-color: var(--brand-blue);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        border-color: var(--brand-maroon);
+        box-shadow: 0 0 0 3px rgba(127, 29, 29, 0.14);
     }
 
+    /* Buttons */
     [data-testid="stButton"] button,
     [data-testid="stFormSubmitButton"] button,
     [data-testid="stDownloadButton"] button {
-        min-height: 2.7rem;
-        border-radius: 0.7rem;
+        min-height: 2.75rem;
+        border-radius: 0.75rem;
         font-weight: 650;
         transition: transform 150ms ease, box-shadow 150ms ease;
     }
@@ -284,23 +308,30 @@ st.markdown(
     [data-testid="stButton"] button[kind="primary"] {
         border: 0;
         color: #ffffff;
-        background: linear-gradient(110deg, var(--brand-blue), var(--brand-teal));
-        box-shadow: 0 5px 14px rgba(37, 99, 235, 0.2);
+        background: linear-gradient(115deg, var(--brand-navy) 0%, var(--brand-maroon) 100%);
+        box-shadow: 0 6px 16px rgba(127, 29, 29, 0.24);
+    }
+
+    [data-testid="stFormSubmitButton"] button:hover,
+    [data-testid="stButton"] button[kind="primary"]:hover {
+        background: linear-gradient(115deg, #162e52 0%, #991b1b 100%);
     }
 
     [data-testid="stButton"] button:hover,
     [data-testid="stFormSubmitButton"] button:hover,
     [data-testid="stDownloadButton"] button:hover {
         transform: translateY(-1px);
-        box-shadow: 0 7px 18px rgba(23, 50, 77, 0.14);
+        box-shadow: 0 8px 20px rgba(15, 35, 66, 0.18);
     }
 
+    /* Metric Cards di Dashboard */
     [data-testid="stMetric"] {
         padding: 1.15rem 1.25rem;
         background: var(--surface);
         border: 1px solid var(--border);
+        border-left: 4px solid var(--brand-maroon);
         border-radius: 1rem;
-        box-shadow: 0 8px 24px rgba(23, 50, 77, 0.06);
+        box-shadow: 0 8px 24px rgba(15, 35, 66, 0.06);
     }
 
     [data-testid="stMetricLabel"] {
@@ -319,7 +350,7 @@ st.markdown(
         border: 1px solid var(--border);
         border-radius: 0.9rem;
         background: var(--surface);
-        box-shadow: 0 6px 20px rgba(23, 50, 77, 0.045);
+        box-shadow: 0 6px 20px rgba(15, 35, 66, 0.05);
     }
 
     [data-testid="stAlert"] {
@@ -327,7 +358,7 @@ st.markdown(
     }
 
     hr {
-        border-color: #dce5ef;
+        border-color: #d8dee9;
     }
 
     @media (max-width: 768px) {
@@ -376,6 +407,7 @@ PENGATURAN_EVALUASI_FILE = os.path.join(
 )
 DATA_EVALUASI_LOCK = threading.Lock()
 ZONA_WAKTU_EVALUASI = "Asia/Jakarta"
+PALET_WARNA_TEMA = ["#0F2342", "#7F1D1D", "#2B4C7E", "#B91C1C", "#475569"]
 
 
 # Database Pemetaan Kelas -> Mata Kuliah & Dosen Pengampu dari Jadwal Kuliah FIK UDBS
@@ -869,7 +901,7 @@ def buat_gambar_batang_png(
 
     kelompok_values = data[kelompok].drop_duplicates().tolist()
     kategori_values = data[kategori].drop_duplicates().tolist()
-    colors = ["#2563EB", "#0F766E", "#F59E0B", "#8B5CF6", "#DB2777"]
+    colors = PALET_WARNA_TEMA
     bar_size = 0.8 / len(kelompok_values)
     positions = list(range(len(kategori_values)))
     figure_height = max(6, len(kategori_values) * 0.45) if horizontal else 8
@@ -927,7 +959,7 @@ def buat_gambar_batang_png(
             ha="left",
             fontsize=14,
             fontweight="bold",
-            color="#17324D",
+            color="#0F2342",
         )
         figure.legend(
             title=kelompok,
@@ -946,7 +978,7 @@ def buat_gambar_batang_png(
             judul,
             fontsize=14,
             fontweight="bold",
-            color="#17324D",
+            color="#0F2342",
             loc="left",
             pad=18,
         )
@@ -994,14 +1026,14 @@ def _tabel_pdf(rows, col_widths):
     table.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, 0), "#1f4e78"),
+                ("BACKGROUND", (0, 0), (-1, 0), "#0f2342"),
                 ("TEXTCOLOR", (0, 0), (-1, 0), "#ffffff"),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
                 ("FONTSIZE", (0, 0), (-1, -1), 8),
                 ("LEADING", (0, 0), (-1, -1), 10),
                 ("GRID", (0, 0), (-1, -1), 0.35, "#9aa7b2"),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), ["#ffffff", "#edf3f8"]),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), ["#ffffff", "#f6f2f3"]),
                 ("LEFTPADDING", (0, 0), (-1, -1), 5),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 5),
                 ("TOPPADDING", (0, 0), (-1, -1), 4),
@@ -1184,7 +1216,6 @@ def generate_pdf_laporan_kelas(df_view, angkatan_label):
                 key = (row["Kelas"], dosen)
                 vote_counts[key] = vote_counts.get(key, 0) + 1
 
-        # Lewati bagian khusus RPL jika belum ada data RPL pada tampilan ini
         if column.startswith("RPL ") and not vote_counts:
             continue
 
@@ -1831,6 +1862,7 @@ elif mode == "Dashboard Laporan Prodi (Admin)":
                     color="Kelas",
                     barmode="group",
                     title="Jumlah Suara Dosen Favorit per Kelas",
+                    color_discrete_sequence=PALET_WARNA_TEMA,
                 )
                 fig_fav.update_layout(xaxis_tickangle=-45)
                 st.plotly_chart(fig_fav, use_container_width=True)
@@ -1869,6 +1901,7 @@ elif mode == "Dashboard Laporan Prodi (Admin)":
                     color="Kelas",
                     barmode="group",
                     title="Jumlah Suara Dosen Tidak Disukai per Kelas",
+                    color_discrete_sequence=PALET_WARNA_TEMA,
                 )
                 fig_not_fav.update_layout(xaxis_tickangle=-45)
                 st.plotly_chart(fig_not_fav, use_container_width=True)
@@ -2024,6 +2057,7 @@ elif mode == "Dashboard Laporan Prodi (Admin)":
                     barmode="group",
                     orientation="h",
                     title="Distribusi Metode Pembelajaran per Mata Kuliah",
+                    color_discrete_sequence=PALET_WARNA_TEMA,
                     labels={
                         "Jumlah Respon": "Jumlah Respon",
                         "Mata Kuliah & Dosen": "Mata Kuliah (Dosen)",
@@ -2142,8 +2176,8 @@ elif mode == "Dashboard Laporan Prodi (Admin)":
 
 st.markdown(
     """
-    <div style="margin-top: 2rem; padding: 1rem 0; border-top: 1px solid #dce5ef;
-                color: #64748b; text-align: center; font-size: 0.85rem;">
+    <div style="margin-top: 2rem; padding: 1rem 0; border-top: 1px solid #d8dee9;
+                color: #5a677d; text-align: center; font-size: 0.85rem;">
         Created by Aprilisa Arum Sari
     </div>
     """,
